@@ -8,6 +8,9 @@ const AddProduct = () => {
         price: '',
         categories: []
     });
+    const [image, setImage] = useState(null);
+    const [preview, setPreview] = useState(null);
+    const [loading, setLoading] = useState(false);
 
     const CATEGORIES = ['ELECTRONICS', 'BOOKS', 'FASHION', 'ACADEMICS', 'OTHER'];
 

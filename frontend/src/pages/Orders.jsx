@@ -118,7 +118,7 @@ const Orders = () => {
 
                         <div style={{ display: 'flex', alignItems: 'center', gap: '3rem' }}>
                             <div style={{ textAlign: 'right' }}>
-                                <span style={{ display: 'block', fontSize: '1.25rem', fontWeight: 700 }}>${order.product?.price}</span>
+                                <span style={{ display: 'block', fontSize: '1.25rem', fontWeight: 700 }}>₹{order.product?.price}</span>
                                 <span style={{
                                     fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em',
                                     color: order.status === 'ACCEPTED' ? '#16a34a' : order.status === 'REJECTED' ? '#ef4444' : '#f59e0b',
