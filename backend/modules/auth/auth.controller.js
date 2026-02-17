@@ -6,7 +6,7 @@ exports.register = async (req, res) => {
         const user = await service.register(req.body);
         const token = jwt.sign(
             { id: user.id, role: user.role },
-            process.env.JWT_SECRET || "default_secret",
+            process.env.JWT_SECRET,
             { expiresIn: "7d" }
         );
         const { password, ...userWithoutPassword } = user;
