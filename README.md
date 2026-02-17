@@ -110,6 +110,7 @@ CLOUDINARY_API_SECRET="your_secret"
 SENDGRID_API_KEY="your_api_key"
 FROM_EMAIL="your_verified_sender"
 BACKEND_URL="http://localhost:5000"
+FRONTEND_URL="http://localhost:5173"
 ```
 
 ### 2. Installation & Launch
@@ -136,4 +137,4 @@ npm run dev
 ---
 
 ## License
-Distibuted under the MIT License. See `LICENSE` for more information.
+Distributed under the MIT License. See `LICENSE` for more information.
