@@ -8,6 +8,7 @@ const authRoutes = require("./modules/auth/auth.routes");
 const userRoutes = require("./modules/users/user.routes");
 const productRoutes = require("./modules/products/product.routes");
 const orderRoutes = require("./modules/orders/order.routes");
+const idempotencyMiddleware = require("./middleware/idempotency.middleware");
 
 app.use(cors({
   origin: [
@@ -19,6 +20,7 @@ app.use(cors({
 }));
 
 app.use(express.json());
+app.use(idempotencyMiddleware);
 
 /*
 logger

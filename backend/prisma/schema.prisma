@@ -80,3 +80,14 @@ enum Category {
   ACADEMICS
   OTHER
 }
+
+model IdempotencyKey {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  userId    Int?
+  path      String
+  method    String
+  status    Int
+  body      Json
+  createdAt DateTime @default(now())
+}
