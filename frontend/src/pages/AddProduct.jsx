@@ -59,8 +59,12 @@ const AddProduct = () => {
         }
 
         try {
+            const idempotencyKey = crypto.randomUUID();
             await api.post('/products', data, {
-                headers: { 'Content-Type': 'multipart/form-data' },
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                    'Idempotency-Key': idempotencyKey
+                },
             });
             alert('Product submitted for review!');
             navigate('/products');

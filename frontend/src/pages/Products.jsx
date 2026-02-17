@@ -76,7 +76,10 @@ const Products = () => {
             return;
         }
         try {
-            await api.post('/orders', { productId });
+            const idempotencyKey = crypto.randomUUID();
+            await api.post('/orders', { productId }, {
+                headers: { 'Idempotency-Key': idempotencyKey }
+            });
             alert('Request sent successfully.');
         } catch (err) {
             alert(err.response?.data?.message || 'Error processing request.');
