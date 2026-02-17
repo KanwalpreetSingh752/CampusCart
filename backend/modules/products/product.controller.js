@@ -22,9 +22,14 @@ exports.addProduct = async (req, res) => {
 
 exports.getAllProducts = async (req, res) => {
     try {
-        const { search, category } = req.query;
-        const products = await service.getAllProducts(req.user?.id, { search, category });
-        res.status(200).json(products);
+        const { search, category, page = 1, limit = 12 } = req.query;
+        const result = await service.getAllProducts(req.user?.id, {
+            search,
+            category,
+            page: parseInt(page),
+            limit: parseInt(limit)
+        });
+        res.status(200).json(result);
     } catch (err) {
         res.status(400).json({ error: err.message });
     }

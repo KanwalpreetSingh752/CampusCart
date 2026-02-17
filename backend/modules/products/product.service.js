@@ -14,7 +14,8 @@ exports.addProduct = async (data, sellerId) => {
 };
 
 exports.getAllProducts = async (currentUserId, filters = {}) => {
-    const { search, category } = filters;
+    const { search, category, page = 1, limit = 12 } = filters;
+    const skip = (page - 1) * limit;
 
     const where = {
         status: 'APPROVED',
@@ -37,20 +38,32 @@ exports.getAllProducts = async (currentUserId, filters = {}) => {
         };
     }
 
-    return await prisma.product.findMany({
-        where,
-        include: {
-            seller: {
-                select: {
-                    name: true,
-                    email: true
+    const [products, total] = await Promise.all([
+        prisma.product.findMany({
+            where,
+            skip,
+            take: limit,
+            include: {
+                seller: {
+                    select: {
+                        name: true,
+                        email: true
+                    }
                 }
+            },
+            orderBy: {
+                createdAt: 'desc'
             }
-        },
-        orderBy: {
-            createdAt: 'desc'
-        }
-    });
+        }),
+        prisma.product.count({ where })
+    ]);
+
+    return {
+        data: products,
+        total,
+        page,
+        totalPages: Math.ceil(total / limit)
+    };
 };
 
 // Admin version to see all products including PENDING
