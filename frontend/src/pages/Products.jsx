@@ -10,6 +10,8 @@ const Products = () => {
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [page, setPage] = useState(1);
+    const [hasMore, setHasMore] = useState(true);
     const { user } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
@@ -20,16 +22,30 @@ const Products = () => {
     const categoryQuery = query.get('category') || 'ALL';
 
     useEffect(() => {
+        // Reset to page 1 when filters change
+        setProducts([]);
+        setPage(1);
+        setHasMore(true);
+        setLoading(true);
+    }, [searchQuery, categoryQuery]);
+
+    useEffect(() => {
         const fetchProducts = async () => {
             setLoading(true);
             try {
                 const response = await api.get('/products', {
                     params: {
                         search: searchQuery,
-                        category: categoryQuery
+                        category: categoryQuery,
+                        page: page,
+                        limit: 12
                     }
                 });
-                setProducts(response.data);
+
+                const { data, totalPages } = response.data;
+
+                setProducts(prev => page === 1 ? data : [...prev, ...data]);
+                setHasMore(page < totalPages);
                 setLoading(false);
             } catch (err) {
                 setError('Collection temporarily unavailable.');
@@ -38,7 +54,7 @@ const Products = () => {
         };
 
         fetchProducts();
-    }, [searchQuery, categoryQuery]);
+    }, [searchQuery, categoryQuery, page]);
 
     const handleCategoryChange = (cat) => {
         const newQuery = new URLSearchParams(location.search);
@@ -48,6 +64,10 @@ const Products = () => {
             newQuery.set('category', cat);
         }
         navigate(`/products?${newQuery.toString()}`);
+    };
+
+    const handleLoadMore = () => {
+        setPage(prev => prev + 1);
     };
 
     const handleOrder = async (productId) => {
@@ -63,7 +83,7 @@ const Products = () => {
         }
     };
 
-    if (loading) return (
+    if (loading && page === 1) return (
         <div style={{ minHeight: '70vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}>
             <span className="spinner" style={{ borderTopColor: 'var(--accent)', width: '40px', height: '40px' }}></span>
         </div>
@@ -118,22 +138,37 @@ const Products = () => {
                 </div>
             </div>
 
-            {products.length === 0 ? (
+            {products.length === 0 && !loading ? (
                 <div style={{ padding: '8rem 0', textAlign: 'center' }}>
                     <div style={{ fontSize: '4rem', marginBottom: '1.5rem' }}>📦</div>
                     <h2 style={{ fontSize: '1.5rem', marginBottom: '0.5rem', fontWeight: 700 }}>No items available yet.</h2>
                     <p style={{ color: 'var(--text-muted)' }}>Be the first to list something in this category!</p>
                 </div>
             ) : (
-                <div className="grid-minimal">
-                    {products.map(product => (
-                        <ProductCard
-                            key={product.id}
-                            product={product}
-                            onPurchase={handleOrder}
-                        />
-                    ))}
-                </div>
+                <>
+                    <div className="grid-minimal">
+                        {products.map(product => (
+                            <ProductCard
+                                key={product.id}
+                                product={product}
+                                onPurchase={handleOrder}
+                            />
+                        ))}
+                    </div>
+
+                    {hasMore && (
+                        <div style={{ marginTop: '4rem', textAlign: 'center' }}>
+                            <button
+                                onClick={handleLoadMore}
+                                className="btn-primary-minimal"
+                                disabled={loading}
+                                style={{ minWidth: '200px' }}
+                            >
+                                {loading ? 'Loading...' : 'Load More'}
+                            </button>
+                        </div>
+                    )}
+                </>
             )}
         </div>
     );
