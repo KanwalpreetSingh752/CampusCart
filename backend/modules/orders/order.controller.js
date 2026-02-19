@@ -1,4 +1,5 @@
 const service = require("./order.service");
+const notificationService = require("../notifications/notification.service");
 
 exports.placeOrder = async (req, res) => {
     try {
@@ -34,6 +35,16 @@ exports.updateStatus = async (req, res) => {
         const { id } = req.params;
         const { status } = req.body;
         const updatedOrder = await service.updateOrderStatus(id, status, req.user.id);
+
+        if (status === 'ACCEPTED' || status === 'REJECTED') {
+            notificationService.sendNotification(updatedOrder.buyerId, {
+                type: 'ORDER_UPDATE',
+                message: `Order ${status.toLowerCase()}: ${updatedOrder.product.title}`,
+                orderId: updatedOrder.id,
+                status: status
+            });
+        }
+
         res.json(updatedOrder);
     } catch (error) {
         res.status(400).json({ message: error.message });

@@ -9,6 +9,8 @@ import AdminDashboard from './pages/AdminDashboard';
 import { useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
+import useNotifications from './hooks/useNotifications';
+import { Bell } from 'lucide-react';
 
 const Home = () => {
   const { user } = useAuth();
@@ -47,9 +49,21 @@ const Home = () => {
 function App() {
   const { user } = useAuth();
   const location = useLocation();
+  const notification = useNotifications();
 
   return (
     <div className="app-wrapper" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      {notification && (
+        <div className="toast-notification">
+          <div style={{ background: '#3b82f6', padding: '8px', borderRadius: '50%', color: 'white', display: 'flex' }}>
+            <Bell size={18} />
+          </div>
+          <div>
+            <strong style={{ display: 'block', fontSize: '0.9rem', marginBottom: '2px' }}>New Update</strong>
+            <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b' }}>{notification.message}</p>
+          </div>
+        </div>
+      )}
       <Navbar />
 
       <main style={{ flex: 1 }}>
