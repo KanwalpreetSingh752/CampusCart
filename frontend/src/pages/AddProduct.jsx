@@ -11,6 +11,7 @@ const AddProduct = () => {
     const [image, setImage] = useState(null);
     const [preview, setPreview] = useState(null);
     const [loading, setLoading] = useState(false);
+    const navigate = useNavigate();
 
     const CATEGORIES = ['ELECTRONICS', 'BOOKS', 'FASHION', 'ACADEMICS', 'OTHER'];
 
