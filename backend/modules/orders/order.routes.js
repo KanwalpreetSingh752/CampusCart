@@ -3,6 +3,7 @@ const router = express.Router();
 const auth = require("../../middleware/auth.middleware");
 const controller = require("./order.controller");
 const actionController = require("./orderAction.controller");
+const { orderLimiter } = require("../../middleware/rateLimit.middleware");
 
 /**
  * @route   GET /api/orders/action
@@ -16,7 +17,7 @@ router.get("/action", actionController.handleEmailAction);
  * @desc    Place a new order
  * @access  Private (Buyer)
  */
-router.post("/", auth, controller.placeOrder);
+router.post("/", auth, orderLimiter, controller.placeOrder);
 
 /**
  * @route   GET /api/orders/buyer

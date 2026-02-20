@@ -10,6 +10,7 @@ const productRoutes = require("./modules/products/product.routes");
 const orderRoutes = require("./modules/orders/order.routes");
 const notificationRoutes = require("./modules/notifications/notification.routes");
 const idempotencyMiddleware = require("./middleware/idempotency.middleware");
+const { apiLimiter } = require("./middleware/rateLimit.middleware");
 
 app.use(cors({
   origin: [
@@ -22,18 +23,15 @@ app.use(cors({
 
 app.use(express.json());
 app.use(idempotencyMiddleware);
+app.use("/api", apiLimiter);
 
-/*
-logger
-*/
+// logger
 app.use((req, res, next) => {
   console.log(`${new Date().toISOString()} - ${req.method} ${req.url}`);
   next();
 });
 
-/*
-routes
-*/
+// routes
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/products", productRoutes);
@@ -42,9 +40,7 @@ app.use("/api/notifications", notificationRoutes);
 
 app.get("/", (req, res) => res.send("backend:)"));
 
-/*
-Global error handler — catches unhandled errors from any route
-*/
+// Global error handler — catches unhandled errors from any route
 app.use((err, req, res, next) => {
   console.error(`[ERROR] ${req.method} ${req.url}:`, err.message);
   res.status(err.status || 500).json({ error: err.message || "Internal Server Error" });
