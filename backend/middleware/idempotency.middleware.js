@@ -11,9 +11,7 @@ const idempotencyMiddleware = async (req, res, next) => {
     }
 
     try {
-        /*
-        Check if key exists
-        */
+        // Check if key exists
         const existing = await prisma.idempotencyKey.findUnique({
             where: { key }
         });
@@ -23,35 +21,19 @@ const idempotencyMiddleware = async (req, res, next) => {
             return res.status(existing.status).json(existing.body);
         }
 
-        /*
-        Capture the original send/json methods
-        */
         const originalJson = res.json;
 
-        /*
-        Override json method to capture the body
-        */
         res.json = function (body) {
-            /*
-            Restore original method to avoid infinite loop if we call it again
-            */
+            // Restore original method to avoid infinite loop if we call it again
             res.json = originalJson;
 
-            /*
-            Store response data
-            */
             const responseBody = body;
             const statusCode = res.statusCode;
 
-            /*
-            Send response to client first
-            */
             const result = originalJson.call(this, body);
 
-            /*
-            Save to DB asynchronously (fire and forget)
-            Only save if successful (2xx) to allow retrying failures
-            */
+            // Save to DB asynchronously (fire and forget)
+            // Only save if successful (2xx) to allow retrying failures
             if (statusCode >= 200 && statusCode < 300) {
                 prisma.idempotencyKey.create({
                     data: {
