@@ -1,4 +1,6 @@
 const { rateLimit } = require('express-rate-limit');
+const RedisStore = require('rate-limit-redis').default;
+const redis = require('../redisClient');
 
 /**
  * Generic rate limiter for all API requests.
@@ -9,6 +11,10 @@ const apiLimiter = rateLimit({
     limit: 100,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
+    store: new RedisStore({
+        sendCommand: (...args) => redis.call(...args),
+        prefix: 'rl:api:'
+    }),
     message: {
         error: "Too many requests from this IP, please try again after 15 minutes"
     }
@@ -23,6 +29,10 @@ const authLimiter = rateLimit({
     limit: 5,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
+    store: new RedisStore({
+        sendCommand: (...args) => redis.call(...args),
+        prefix: 'rl:auth:'
+    }),
     message: {
         error: "Too many authentication attempts, please try again after 15 minutes"
     }
@@ -37,6 +47,10 @@ const orderLimiter = rateLimit({
     limit: 20,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
+    store: new RedisStore({
+        sendCommand: (...args) => redis.call(...args),
+        prefix: 'rl:order:'
+    }),
     message: {
         error: "Order placement frequency too high, please try again later"
     }

@@ -1,5 +1,6 @@
 const service = require("./auth.service");
 const jwt = require("jsonwebtoken");
+const redis = require("../../redisClient");
 
 exports.register = async (req, res) => {
     try {
@@ -23,5 +24,20 @@ exports.login = async (req, res) => {
         res.json(result);
     } catch (err) {
         res.status(401).json({ error: err.message });
+    }
+};
+
+exports.logout = async (req, res) => {
+    try {
+        const token = req.token;
+        if (!token) {
+            return res.status(400).json({ error: "No token provided" });
+        }
+
+        await redis.setex(`bl:${token}`, 7 * 24 * 60 * 60, "true");
+
+        res.json({ message: "Logged out successfully" });
+    } catch (err) {
+        res.status(500).json({ error: "Logout failed" });
     }
 };
