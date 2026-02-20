@@ -18,7 +18,8 @@ const Navbar = () => {
         }
     };
 
-    const handleLogout = async () => {
+    const handleLogout = async (e) => {
+        if (e) e.preventDefault();
         await logout();
         navigate('/');
     };
@@ -58,7 +59,13 @@ const Navbar = () => {
                             {user.role === 'ADMIN' && (
                                 <NavLink to="/admin" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} style={{ color: '#3b82f6', fontWeight: 600 }}>Admin</NavLink>
                             )}
-                            <button onClick={handleLogout} className="nav-link" style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>Logout</button>
+                            <button
+                                onClick={handleLogout}
+                                className="nav-link"
+                                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                            >
+                                Logout
+                            </button>
                         </>
                     ) : (
                         <>

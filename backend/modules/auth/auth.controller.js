@@ -34,6 +34,7 @@ exports.logout = async (req, res) => {
             return res.status(400).json({ error: "No token provided" });
         }
 
+        // Blacklist token in Redis (TTL matches token expiry: 7 days)
         await redis.setex(`bl:${token}`, 7 * 24 * 60 * 60, "true");
 
         res.json({ message: "Logged out successfully" });
