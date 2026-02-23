@@ -10,36 +10,53 @@ import { useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import useNotifications from './hooks/useNotifications';
-import { Bell } from 'lucide-react';
+import { Bell, ArrowRight } from 'lucide-react';
 
 const Home = () => {
   const { user } = useAuth();
 
-  // Redirect logged-in users to catalog
   if (user) {
     return <Navigate to="/products" replace />;
   }
 
   return (
-    <div className="hero-wrapper fade-in-up">
-      <div className="container-minimal" style={{ maxWidth: '800px' }}>
-        <div style={{ marginBottom: '2rem', display: 'inline-block', padding: '0.5rem 1rem', background: '#eff6ff', borderRadius: '50px', color: '#2563eb', fontSize: '0.85rem', fontWeight: 600 }}>
-          New for 2026 Semester 🚀
+    <div className="hero-wrapper" style={{ height: 'calc(100vh - 80px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div className="container-minimal" style={{ textAlign: 'center' }}>
+        <div style={{ marginBottom: '1.25rem', display: 'inline-block', padding: '0.4rem 0.8rem', background: 'var(--bg-subtle)', border: '1px solid var(--border-light)', borderRadius: '4px', color: 'var(--text-muted)', fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+          Semester Exchange 2026
         </div>
-        <h1 className="hero-title">
-          The Campus <br /> Trading Standard.
+
+        <h1 className="hero-title" style={{ fontSize: '3rem', marginBottom: '1rem', fontWeight: 800 }}>
+          Campus Trading <br /> Standardized.
         </h1>
-        <p style={{ fontSize: '1.2rem', color: 'var(--text-muted)', marginBottom: '3rem', lineHeight: 1.7, maxWidth: '600px', margin: '0 auto 3rem auto' }}>
-          A secure, exclusive marketplace for university essentials. <br />
-          Buy, sell, and connect with verified peers in seconds.
+
+        <p style={{ fontSize: '1rem', color: 'var(--text-muted)', marginBottom: '2.25rem', lineHeight: 1.5, maxWidth: '500px', margin: '0 auto 2.25rem auto' }}>
+          A professional, university-exclusive marketplace. <br />
+          Trade with verified peers, safely and efficiently.
         </p>
+
         <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
           <NavLink to="/products" className="btn-primary-minimal">
-            Browse Marketplace
+            Browse Catalog <ArrowRight size={16} style={{ marginLeft: '6px' }} />
           </NavLink>
           <NavLink to="/register" className="btn-secondary">
-            Join Now
+            Join Platform
           </NavLink>
+        </div>
+
+        <div style={{ marginTop: '4rem', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '2rem', borderTop: '1px solid var(--border-light)', paddingTop: '3rem', textAlign: 'left', maxWidth: '800px', margin: '4rem auto 0 auto' }}>
+          <div>
+            <h4 style={{ fontSize: '0.85rem', marginBottom: '0.4rem' }}>Secure</h4>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Verified student accounts only.</p>
+          </div>
+          <div>
+            <h4 style={{ fontSize: '0.85rem', marginBottom: '0.4rem' }}>Direct</h4>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Peer-to-peer, zero fee trading.</p>
+          </div>
+          <div>
+            <h4 style={{ fontSize: '0.85rem', marginBottom: '0.4rem' }}>Unified</h4>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Tailored for campus essentials.</p>
+          </div>
         </div>
       </div>
     </div>
@@ -53,20 +70,22 @@ function App() {
 
   return (
     <div className="app-wrapper" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+
       {notification && (
-        <div className="toast-notification">
-          <div style={{ background: '#3b82f6', padding: '8px', borderRadius: '50%', color: 'white', display: 'flex' }}>
-            <Bell size={18} />
+        <div className="toast-notification" style={{ background: '#ffffff', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-md)' }}>
+          <div style={{ background: 'var(--primary)', padding: '6px', borderRadius: '4px', color: 'white', display: 'flex' }}>
+            <Bell size={16} />
           </div>
           <div>
-            <strong style={{ display: 'block', fontSize: '0.9rem', marginBottom: '2px' }}>New Update</strong>
-            <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b' }}>{notification.message}</p>
+            <strong style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-main)' }}>Notification</strong>
+            <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)' }}>{notification.message}</p>
           </div>
         </div>
       )}
+
       <Navbar />
 
-      <main style={{ flex: 1 }}>
+      <main style={{ flex: 1, overflow: location.pathname === '/' ? 'hidden' : 'auto' }}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/products" element={<Products />} />
