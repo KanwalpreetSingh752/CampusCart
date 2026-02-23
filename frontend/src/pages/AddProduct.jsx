@@ -38,26 +38,16 @@ const AddProduct = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-
         if (formData.categories.length === 0) {
             alert('Please select at least one category');
             return;
         }
-
         setLoading(true);
-
         const data = new FormData();
         data.append('title', formData.title);
         data.append('price', formData.price);
-
-        // Append each category individually so it's received as an array
-        formData.categories.forEach(cat => {
-            data.append('categories', cat);
-        });
-
-        if (image) {
-            data.append('image', image);
-        }
+        formData.categories.forEach(cat => data.append('categories', cat));
+        if (image) data.append('image', image);
 
         try {
             const idempotencyKey = crypto.randomUUID();
@@ -67,7 +57,7 @@ const AddProduct = () => {
                     'Idempotency-Key': idempotencyKey
                 },
             });
-            alert('Product submitted for review!');
+            alert('Product submitted successfully!');
             navigate('/products');
         } catch (err) {
             alert(err.response?.data?.error || 'Failed to add product');
@@ -77,28 +67,28 @@ const AddProduct = () => {
     };
 
     return (
-        <div className="container-minimal fade-in-up" style={{ padding: '4rem 0', maxWidth: '600px' }}>
-            <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-                <h1 style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>List an Item</h1>
-                <p style={{ color: 'var(--text-muted)' }}>Share your essentials with the campus community.</p>
+        <div className="container-minimal" style={{ padding: '5rem 0', maxWidth: '500px' }}>
+            <div style={{ marginBottom: '3rem' }}>
+                <h1 style={{ fontSize: '2rem', marginBottom: '0.5rem', fontWeight: 700 }}>List an Item</h1>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>Provide details about your item to list it on the catalog.</p>
             </div>
 
-            <form onSubmit={handleSubmit} className="card-minimal" style={{ padding: '2.5rem' }}>
-                <div className="form-group" style={{ marginBottom: '1.5rem' }}>
-                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500 }}>Product Title</label>
+            <form onSubmit={handleSubmit} className="card-minimal" style={{ padding: '2rem', boxShadow: 'none' }}>
+                <div style={{ marginBottom: '1.5rem' }}>
+                    <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600 }}>Product Title</label>
                     <input
                         type="text"
                         name="title"
                         className="input-minimal"
-                        placeholder="e.g. Python Book"
+                        placeholder="e.g. Reference Textbook"
                         value={formData.title}
                         onChange={handleChange}
                         required
                     />
                 </div>
 
-                <div className="form-group" style={{ marginBottom: '1.5rem' }}>
-                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500 }}>Price (₹)</label>
+                <div style={{ marginBottom: '1.5rem' }}>
+                    <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600 }}>Price (₹)</label>
                     <input
                         type="number"
                         name="price"
@@ -112,11 +102,9 @@ const AddProduct = () => {
                     />
                 </div>
 
-                <div className="form-group" style={{ marginBottom: '1.5rem' }}>
-                    <label style={{ display: 'block', marginBottom: '0.85rem', fontWeight: 600, fontSize: '0.9rem', color: 'var(--primary)' }}>
-                        Categories
-                    </label>
-                    <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
+                <div style={{ marginBottom: '2rem' }}>
+                    <label style={{ display: 'block', marginBottom: '0.75rem', fontSize: '0.85rem', fontWeight: 600 }}>Categories</label>
+                    <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                         {CATEGORIES.map(cat => (
                             <button
                                 key={cat}
@@ -124,17 +112,15 @@ const AddProduct = () => {
                                 onClick={() => toggleCategory(cat)}
                                 style={{
                                     cursor: 'pointer',
-                                    border: formData.categories.includes(cat) ? 'none' : '1px solid #e2e8f0',
-                                    background: formData.categories.includes(cat) ? '#000000' : '#ffffff',
-                                    color: formData.categories.includes(cat) ? '#ffffff' : '#64748b',
-                                    transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-                                    padding: '8px 18px',
-                                    fontSize: '0.8rem',
-                                    fontWeight: 600,
-                                    borderRadius: '50px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center'
+                                    border: '1px solid',
+                                    borderColor: formData.categories.includes(cat) ? 'var(--primary)' : 'var(--border-light)',
+                                    background: formData.categories.includes(cat) ? 'var(--primary)' : 'transparent',
+                                    color: formData.categories.includes(cat) ? 'white' : 'var(--text-muted)',
+                                    padding: '0.4rem 1rem',
+                                    fontSize: '0.75rem',
+                                    fontWeight: 500,
+                                    borderRadius: '4px',
+                                    transition: 'all 0.2s ease'
                                 }}
                             >
                                 {cat.charAt(0) + cat.slice(1).toLowerCase()}
@@ -143,29 +129,23 @@ const AddProduct = () => {
                     </div>
                 </div>
 
-                <div className="form-group" style={{ marginBottom: '2.5rem' }}>
-                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500 }}>Product Image</label>
+                <div style={{ marginBottom: '2.5rem' }}>
+                    <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600 }}>Product Image</label>
                     <div
                         style={{
-                            border: '2px dashed #e2e8f0',
-                            borderRadius: '12px',
+                            border: '1px dashed var(--border-light)',
+                            borderRadius: '8px',
                             padding: '2rem',
                             textAlign: 'center',
                             cursor: 'pointer',
-                            position: 'relative',
-                            overflow: 'hidden',
-                            transition: 'border-color 0.2s'
+                            background: 'var(--bg-subtle)'
                         }}
                         onClick={() => document.getElementById('imageUpload').click()}
-                        onMouseOver={(e) => e.currentTarget.style.borderColor = '#3b82f6'}
-                        onMouseOut={(e) => e.currentTarget.style.borderColor = '#e2e8f0'}
                     >
                         {preview ? (
-                            <img src={preview} alt="Preview" style={{ maxWidth: '100%', maxHeight: '200px', borderRadius: '8px' }} />
+                            <img src={preview} alt="Preview" style={{ maxWidth: '100%', maxHeight: '150px', borderRadius: '4px' }} />
                         ) : (
-                            <div>
-                                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Click to upload image</p>
-                            </div>
+                            <p style={{ color: 'var(--text-light)', fontSize: '0.85rem' }}>Click to upload image</p>
                         )}
                         <input
                             id="imageUpload"
@@ -180,15 +160,10 @@ const AddProduct = () => {
                 <button
                     type="submit"
                     className="btn-primary-minimal"
-                    style={{ width: '100%', padding: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
+                    style={{ width: '100%', padding: '0.8rem' }}
                     disabled={loading}
                 >
-                    {loading ? (
-                        <>
-                            <span className="spinner"></span>
-                            Submitting...
-                        </>
-                    ) : 'Submit Post'}
+                    {loading ? 'Processing...' : 'Submit Listing'}
                 </button>
             </form>
         </div>
