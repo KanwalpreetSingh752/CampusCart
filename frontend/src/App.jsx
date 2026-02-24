@@ -19,18 +19,31 @@ const Home = () => {
     return <Navigate to="/products" replace />;
   }
 
+  const featureGridStyle = {
+    marginTop: '4rem',
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+    gap: '2rem',
+    borderTop: '1px solid var(--border-light)',
+    paddingTop: '3rem',
+    textAlign: 'left',
+    maxWidth: '800px',
+    marginLeft: 'auto',
+    marginRight: 'auto'
+  };
+
   return (
-    <div className="hero-wrapper" style={{ height: 'calc(100vh - 80px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <div className="hero-wrapper">
       <div className="container-minimal" style={{ textAlign: 'center' }}>
-        <div style={{ marginBottom: '1.25rem', display: 'inline-block', padding: '0.4rem 0.8rem', background: 'var(--bg-subtle)', border: '1px solid var(--border-light)', borderRadius: '4px', color: 'var(--text-muted)', fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+        <div className="hero-badge">
           Semester Exchange 2026
         </div>
 
-        <h1 className="hero-title" style={{ fontSize: '3rem', marginBottom: '1rem', fontWeight: 800 }}>
+        <h1 className="hero-title">
           Campus Trading <br /> Standardized.
         </h1>
 
-        <p style={{ fontSize: '1rem', color: 'var(--text-muted)', marginBottom: '2.25rem', lineHeight: 1.5, maxWidth: '500px', margin: '0 auto 2.25rem auto' }}>
+        <p className="hero-subtitle">
           A professional, university-exclusive marketplace. <br />
           Trade with verified peers, safely and efficiently.
         </p>
@@ -44,18 +57,18 @@ const Home = () => {
           </NavLink>
         </div>
 
-        <div style={{ marginTop: '4rem', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '2rem', borderTop: '1px solid var(--border-light)', paddingTop: '3rem', textAlign: 'left', maxWidth: '800px', margin: '4rem auto 0 auto' }}>
-          <div>
-            <h4 style={{ fontSize: '0.85rem', marginBottom: '0.4rem' }}>Secure</h4>
-            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Verified student accounts only.</p>
+        <div className="hero-features" style={featureGridStyle}>
+          <div className="feature-item">
+            <h4 style={{ fontSize: '0.85rem', marginBottom: '0.4rem', fontWeight: 700 }}>Secure</h4>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0 }}>Verified student accounts only.</p>
           </div>
-          <div>
-            <h4 style={{ fontSize: '0.85rem', marginBottom: '0.4rem' }}>Direct</h4>
-            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Peer-to-peer, zero fee trading.</p>
+          <div className="feature-item">
+            <h4 style={{ fontSize: '0.85rem', marginBottom: '0.4rem', fontWeight: 700 }}>Direct</h4>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0 }}>Peer-to-peer, zero fee trading.</p>
           </div>
-          <div>
-            <h4 style={{ fontSize: '0.85rem', marginBottom: '0.4rem' }}>Unified</h4>
-            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Tailored for campus essentials.</p>
+          <div className="feature-item">
+            <h4 style={{ fontSize: '0.85rem', marginBottom: '0.4rem', fontWeight: 700 }}>Unified</h4>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0 }}>Tailored for campus essentials.</p>
           </div>
         </div>
       </div>

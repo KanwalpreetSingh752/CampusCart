@@ -1,19 +1,29 @@
-# UniCart Campus Marketplace
+# UniCart: Campus Marketplace
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](http://makeapullrequest.com)
 
-**UniCart** is a high-performance, peer-to-peer trading platform engineered specifically for university ecosystems. It leverages **Stateless Authentication**, **Relational Data Normalization**, and **Automated Communication Pipelines** to provide a seamless and secure experience for students.
+**UniCart** is a professional, university-exclusive marketplace designed for safe and efficient peer-to-peer trading. Built with a focus on **Stateless Security**, **Order Integrity**, and **Zero-Friction User Experience**.
 
 ---
 
-## System Architecture
+## The Vision
+Trading within a campus often suffers from fragmented groups and lack of trust. UniCart provides a **unified, verified platform** where students can trade everything from electronics to academic essentials without the clutter of traditional marketplaces.
 
-UniCart follows a clean, layered architecture designed for separation of concerns and high scalability.
+### Why UniCart?
+- **Verified Peers**: Exclusive ecosystem for the student body.
+- **Privacy-First**: Smart discovery filters out your own listings from your feed.
+- **Clinical Minimalist UI**: Blazing fast performance with sub-100ms load times.
+
+---
+
+## Tech Stack & Architecture
+
+UniCart follows a clean, layered architecture ensuring high scalability and separation of concerns.
 
 ```mermaid
 graph TD
-    subgraph Client_Layer [Frontend: React & Vanilla CSS]
+    subgraph Client_Layer [Frontend: React]
         UI[User Interface]
         State[Auth State Management]
     end
@@ -41,41 +51,36 @@ graph TD
     UI -->|Image Upload| Cloud
 ```
 
----
-
-## Design Decisions: Why Redis?
-
-Even for a monolith, Redis was introduced to solve specific production challenges:
-- **Persistence Across Restarts**: Unlike in-memory stores, Redis ensures that **Rate Limits** and **Blacklisted Tokens** (from logouts) persist if the server restarts or redeploys.
-- **DB Sanitization**: **Idempotency keys** are high-frequency and short-lived. Moving them to Redis with a **24-hour TTL** prevents our primary PostgreSQL database from bloating with temporary data.
-- **Scale-Ready**: The system is now architecturally ready to scale horizontally across multiple instances.
+| Layer | Technology |
+| :--- | :--- |
+| **Frontend** | React (Vite), Vanilla CSS, Framer Motion |
+| **Backend** | Node.js (Express), Prisma ORM |
+| **Persistence** | PostgreSQL, Redis (Caching & TTL Data) |
+| **Automated Pipeline** | SendGrid API (Email Automation), Cloudinary (CDN) |
 
 ---
 
-## Key Features
+## Core Features
 
-### Security & core
-- **Stateless Authentication**: Custom JWT implementation with **Redis Token Blacklisting** for secure sessions & logout.
-- **Transaction Integrity**: Atomic order processing with **Redis-backed Idempotency** to prevent duplicate transactions.
-- **Distributed Rate Limiting**: Shared rate limits stored in Redis to ensure consistency across multiple server instances.
+### Stateless Authentication & Security
+Implemented a custom JWT-based authentication system. Unlike traditional sessions, this is horizontal-scale ready.
+- **Redis Blacklisting**: Ensures "Instant Logout" by blacklisting tokens until expiration.
+- **Role-Based Access**: Granular control for Users and Admins.
 
-### Automated Communications
-- **SendGrid Integration**: Real-time notifications for every stage of the trade.
-- **One-Click Email Actions**: Securely **Accept** or **Reject** orders directly from your inbox using signed tokens.
+### One-Click Email Workflow
+Our unique email-driven flow allows sellers to process orders directly from their inbox without opening the app.
+- **Signed Tokens**: Secure, short-lived tokens embedded in emails.
+- **Automated Alerts**: Real-time notifications for every stage of the trade.
 
-### Intelligent Catalog
-- **Privacy-First Discovery**: Automatically filters out your own listings from your feed.
-- **Clean Marketplace**: Hidden sold items and real-time status updates ensure a relevant shopping experience.
-
-### Design Philosophy
-- **"Clinical Minimalist" UI**: Built with pure **Vanilla CSS** for sub-100ms First Contentful Paint (FCP) and maximum performance.
+### Transaction Integrity (Idempotency)
+To prevent duplicate orders in high-latency environments, we implemented a **Redis-backed Idempotency Layer**.
+- Prevents database bloat by storing short-lived transaction keys in Redis with a **24-hour TTL**.
 
 ---
 
-## One-Click Order Flow
+## Technical Highlights
 
-Our unique email-driven workflow minimizes friction for sellers, allowing them to finalize sales without even opening the app.
-
+### One-Click Order Flow
 ```mermaid
 sequenceDiagram
     participant Buyer
@@ -95,16 +100,6 @@ sequenceDiagram
     Backend-->>Buyer: Sends Contact Details Email
     Backend-->>Seller: Shows Success Page
 ```
-
----
-
-## Technical Stack
-
-- **Frontend**: React (Vite), Vanilla CSS, Lucide Icons.
-- **Backend**: Node.js, Express.js.
-- **Database**: PostgreSQL (Prisma), **Redis (ioredis)**.
-- **Media**: Cloudinary CDN for image hosting.
-- **Email**: SendGrid API.
 
 ---
 

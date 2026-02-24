@@ -39,9 +39,14 @@ const Products = () => {
                         limit: 12
                     }
                 });
+
+                if (!response.data || !response.data.data) {
+                    throw new Error("Invalid server response format");
+                }
+
                 const { data, totalPages } = response.data;
                 setProducts(prev => page === 1 ? data : [...prev, ...data]);
-                setHasMore(page < totalPages);
+                setHasMore(page < (totalPages || 0));
                 setLoading(false);
             } catch (err) {
                 setError('Collection temporarily unavailable.');
@@ -89,8 +94,10 @@ const Products = () => {
 
     if (error) return (
         <div className="container-minimal" style={{ padding: '8rem 0', textAlign: 'center' }}>
-            <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>Unavailable</h2>
-            <p style={{ color: 'var(--text-muted)', marginBottom: '2rem' }}>{error}</p>
+            <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>Connection Issue</h2>
+            <p style={{ color: '#ef4444', marginBottom: '2rem', fontSize: '0.9rem', maxWidth: '400px', margin: '0 auto 2rem auto' }}>
+                {error}
+            </p>
             <button
                 onClick={() => window.location.reload()}
                 className="btn-secondary"

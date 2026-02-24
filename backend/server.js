@@ -14,7 +14,7 @@ const { apiLimiter } = require("./middleware/rateLimit.middleware");
 
 app.use(cors({
   origin: [
-    "https://uni-cart-ecru.vercel.app",
+    process.env.FRONTEND_URL,
     "http://localhost:5173"
   ],
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
@@ -39,7 +39,11 @@ app.use("/api/products", productRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/notifications", notificationRoutes);
 
-app.get("/", (req, res) => res.send("backend:)"));
+app.get("/", (req, res) => res.json({
+  status: "UP",
+  timestamp: new Date().toISOString(),
+  service: "UniCart Backend API"
+}));
 
 // Global error handler — catches unhandled errors from any route
 app.use((err, req, res, next) => {
