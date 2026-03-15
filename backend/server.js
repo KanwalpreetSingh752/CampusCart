@@ -45,6 +45,11 @@ app.get("/", (req, res) => res.json({
   service: "UniCart Backend API"
 }));
 
+// Catch-all 404 handler for undefined API routes
+app.use((req, res, next) => {
+  res.status(404).json({ error: "Route not found" });
+});
+
 // Global error handler — catches unhandled errors from any route
 app.use((err, req, res, next) => {
   console.error(`[ERROR] ${req.method} ${req.url}:`, err.message);
