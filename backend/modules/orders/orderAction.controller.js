@@ -1,5 +1,6 @@
 const jwt = require("jsonwebtoken");
 const orderService = require("./order.service");
+const { HTTP_STATUS } = require("../../utils/constants");
 
 /**
  * Handle Accept/Reject actions from email links
@@ -8,7 +9,7 @@ exports.handleEmailAction = async (req, res) => {
     const { token } = req.query;
 
     if (!token) {
-        return res.status(400).send(getErrorHtml("Action link is missing a token."));
+        return res.status(HTTP_STATUS.BAD_REQUEST).send(getErrorHtml("Action link is missing a token."));
     }
 
     try {
@@ -56,7 +57,7 @@ exports.handleEmailAction = async (req, res) => {
         if (err.message === "Order not found") message = "This order could not be found.";
         if (err.message === "Unauthorized to update this order") message = "You are not authorized to perform this action.";
 
-        res.status(400).send(getErrorHtml(message));
+        res.status(HTTP_STATUS.BAD_REQUEST).send(getErrorHtml(message));
     }
 };
 

@@ -1,4 +1,5 @@
 const prisma = require("../../prismaClient");
+const { HTTP_STATUS } = require("../../utils/constants");
 
 exports.me = async (req, res) => {
     try {
@@ -6,9 +7,9 @@ exports.me = async (req, res) => {
             where: { id: req.user.id },
             select: { id: true, name: true, email: true, role: true, createdAt: true }
         });
-        if (!user) return res.status(404).json({ error: "User not found" });
+        if (!user) return res.status(HTTP_STATUS.NOT_FOUND).json({ error: "User not found" });
         res.json(user);
     } catch (err) {
-        res.status(500).json({ error: "Failed to fetch user profile" });
+        res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({ error: "Failed to fetch user profile" });
     }
 };

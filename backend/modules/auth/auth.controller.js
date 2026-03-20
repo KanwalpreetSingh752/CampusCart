@@ -1,6 +1,7 @@
 const service = require("./auth.service");
 const jwt = require("jsonwebtoken");
 const redis = require("../../redisClient");
+const { HTTP_STATUS } = require("../../utils/constants");
 
 exports.register = async (req, res) => {
     try {
@@ -12,9 +13,9 @@ exports.register = async (req, res) => {
         );
         const { password, ...userWithoutPassword } = user;
 
-        res.status(201).json({ token, user: userWithoutPassword });
+        res.status(HTTP_STATUS.CREATED).json({ token, user: userWithoutPassword });
     } catch (err) {
-        res.status(400).json({ message: err.message });
+        res.status(HTTP_STATUS.BAD_REQUEST).json({ message: err.message });
     }
 };
 
@@ -23,7 +24,7 @@ exports.login = async (req, res) => {
         const result = await service.login(req.body);
         res.json(result);
     } catch (err) {
-        res.status(401).json({ error: err.message });
+        res.status(HTTP_STATUS.UNAUTHORIZED).json({ error: err.message });
     }
 };
 
@@ -31,7 +32,7 @@ exports.logout = async (req, res) => {
     try {
         const token = req.token;
         if (!token) {
-            return res.status(400).json({ error: "No token provided" });
+            return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: "No token provided" });
         }
 
         // Blacklist token in Redis (TTL matches token expiry: 7 days)
@@ -39,6 +40,6 @@ exports.logout = async (req, res) => {
 
         res.json({ message: "Logged out successfully" });
     } catch (err) {
-        res.status(500).json({ error: "Logout failed" });
+        res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({ error: "Logout failed" });
     }
 };

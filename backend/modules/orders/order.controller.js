@@ -1,14 +1,15 @@
 const service = require("./order.service");
 const notificationService = require("../notifications/notification.service");
+const { HTTP_STATUS } = require("../../utils/constants");
 
 exports.placeOrder = async (req, res) => {
     try {
         const { productId } = req.body;
         const buyerId = req.user.id;
         const order = await service.createOrder(productId, buyerId);
-        res.status(201).json(order);
+        res.status(HTTP_STATUS.CREATED).json(order);
     } catch (error) {
-        res.status(400).json({ message: error.message });
+        res.status(HTTP_STATUS.BAD_REQUEST).json({ message: error.message });
     }
 };
 
@@ -17,7 +18,7 @@ exports.getBuyerOrders = async (req, res) => {
         const orders = await service.getOrdersByBuyer(req.user.id);
         res.json(orders);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({ message: error.message });
     }
 };
 
@@ -26,7 +27,7 @@ exports.getSellerOrders = async (req, res) => {
         const orders = await service.getOrdersBySeller(req.user.id);
         res.json(orders);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({ message: error.message });
     }
 };
 
@@ -47,6 +48,6 @@ exports.updateStatus = async (req, res) => {
 
         res.json(updatedOrder);
     } catch (error) {
-        res.status(400).json({ message: error.message });
+        res.status(HTTP_STATUS.BAD_REQUEST).json({ message: error.message });
     }
 };

@@ -1,4 +1,5 @@
 const service = require("./product.service");
+const { HTTP_STATUS } = require("../../utils/constants");
 
 exports.addProduct = async (req, res) => {
     try {
@@ -14,9 +15,9 @@ exports.addProduct = async (req, res) => {
             publicId: req.file ? req.file.filename : undefined
         };
         const product = await service.addProduct(productData, req.user.id);
-        res.status(201).json({ message: "Product added successfully", product });
+        res.status(HTTP_STATUS.CREATED).json({ message: "Product added successfully", product });
     } catch (err) {
-        res.status(400).json({ error: err.message });
+        res.status(HTTP_STATUS.BAD_REQUEST).json({ error: err.message });
     }
 }
 
@@ -29,18 +30,18 @@ exports.getAllProducts = async (req, res) => {
             page: parseInt(page),
             limit: parseInt(limit)
         });
-        res.status(200).json(result);
+        res.status(HTTP_STATUS.OK).json(result);
     } catch (err) {
-        res.status(400).json({ error: err.message });
+        res.status(HTTP_STATUS.BAD_REQUEST).json({ error: err.message });
     }
 }
 
 exports.getAdminProducts = async (req, res) => {
     try {
         const products = await service.getAdminProducts();
-        res.status(200).json(products);
+        res.status(HTTP_STATUS.OK).json(products);
     } catch (err) {
-        res.status(400).json({ error: err.message });
+        res.status(HTTP_STATUS.BAD_REQUEST).json({ error: err.message });
     }
 }
 
@@ -58,35 +59,35 @@ exports.updateProduct = async (req, res) => {
             publicId: req.file ? req.file.filename : undefined
         };
         const product = await service.updateProduct(req.params.id, productData, req.user.id);
-        res.status(200).json({ message: "Product updated successfully", product });
+        res.status(HTTP_STATUS.OK).json({ message: "Product updated successfully", product });
     } catch (err) {
-        res.status(400).json({ error: err.message });
+        res.status(HTTP_STATUS.BAD_REQUEST).json({ error: err.message });
     }
 }
 
 exports.updateProductStatus = async (req, res) => {
     try {
         const product = await service.updateProductStatus(req.params.id, req.body.status);
-        res.status(200).json({ message: `Product ${req.body.status.toLowerCase()} successfully`, product });
+        res.status(HTTP_STATUS.OK).json({ message: `Product ${req.body.status.toLowerCase()} successfully`, product });
     } catch (err) {
-        res.status(400).json({ error: err.message });
+        res.status(HTTP_STATUS.BAD_REQUEST).json({ error: err.message });
     }
 }
 
 exports.deleteProduct = async (req, res) => {
     try {
         await service.deleteProduct(req.params.id, req.user.id);
-        res.status(200).json({ message: "Product deleted successfully" });
+        res.status(HTTP_STATUS.OK).json({ message: "Product deleted successfully" });
     } catch (err) {
-        res.status(400).json({ error: err.message });
+        res.status(HTTP_STATUS.BAD_REQUEST).json({ error: err.message });
     }
 }
 
 exports.getProductById = async (req, res) => {
     try {
         const product = await service.getProductById(req.params.id);
-        res.status(200).json(product);
+        res.status(HTTP_STATUS.OK).json(product);
     } catch (err) {
-        res.status(400).json({ error: err.message });
+        res.status(HTTP_STATUS.BAD_REQUEST).json({ error: err.message });
     }
 }
