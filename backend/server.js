@@ -11,6 +11,7 @@ const orderRoutes = require("./modules/orders/order.routes");
 const notificationRoutes = require("./modules/notifications/notification.routes");
 const idempotencyMiddleware = require("./middleware/idempotency.middleware");
 const { apiLimiter } = require("./middleware/rateLimit.middleware");
+const { HTTP_STATUS } = require("./utils/constants");
 
 app.use(cors({
   origin: [
@@ -47,13 +48,13 @@ app.get("/", (req, res) => res.json({
 
 // Catch-all 404 handler for undefined API routes
 app.use((req, res, next) => {
-  res.status(404).json({ error: "Route not found" });
+  res.status(HTTP_STATUS.NOT_FOUND).json({ error: "Route not found" });
 });
 
 // Global error handler — catches unhandled errors from any route
 app.use((err, req, res, next) => {
   console.error(`[ERROR] ${req.method} ${req.url}:`, err.message);
-  res.status(err.status || 500).json({ error: err.message || "Internal Server Error" });
+  res.status(err.status || HTTP_STATUS.INTERNAL_SERVER_ERROR).json({ error: err.message || "Internal Server Error" });
 });
 
 const PORT = process.env.PORT || 8080;
