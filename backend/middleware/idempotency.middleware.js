@@ -1,4 +1,5 @@
 const redis = require("../redisClient");
+const logger = require("../utils/logger");
 
 const idempotencyMiddleware = async (req, res, next) => {
     const key = req.headers['idempotency-key'];
@@ -14,7 +15,7 @@ const idempotencyMiddleware = async (req, res, next) => {
 
         if (cachedResponse) {
             const { status, body } = JSON.parse(cachedResponse);
-            console.log(`[Idempotency] Redis Hit: ${key}`);
+            logger.info(`[Idempotency] Redis Hit: ${key}`);
             return res.status(status).json(body);
         }
 
@@ -37,7 +38,7 @@ const idempotencyMiddleware = async (req, res, next) => {
                 });
 
                 redis.setex(`idempotency:${key}`, 86400, dataToCache)
-                    .catch(err => console.error(`[Idempotency] Redis Save Failed: ${key}`, err.message));
+                    .catch(err => logger.error(`[Idempotency] Redis Save Failed: ${key}`, err.message));
             }
 
             return result;
@@ -45,7 +46,7 @@ const idempotencyMiddleware = async (req, res, next) => {
 
         next();
     } catch (err) {
-        console.error("[Idempotency] Redis Error:", err);
+        logger.error("[Idempotency] Redis Error:", err);
         next();
     }
 };

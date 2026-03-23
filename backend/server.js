@@ -12,6 +12,7 @@ const notificationRoutes = require("./modules/notifications/notification.routes"
 const idempotencyMiddleware = require("./middleware/idempotency.middleware");
 const { apiLimiter } = require("./middleware/rateLimit.middleware");
 const { HTTP_STATUS } = require("./utils/constants");
+const logger = require("./utils/logger");
 
 app.use(cors({
   origin: [
@@ -26,7 +27,7 @@ app.use(express.json());
 
 // logger
 app.use((req, res, next) => {
-  console.log(`${new Date().toISOString()} - ${req.method} ${req.url}`);
+  logger.info(`${req.method} ${req.url}`);
   next();
 });
 
@@ -53,7 +54,7 @@ app.use((req, res, next) => {
 
 // Global error handler — catches unhandled errors from any route
 app.use((err, req, res, next) => {
-  console.error(`[ERROR] ${req.method} ${req.url}:`, err.message);
+  logger.error(`${req.method} ${req.url}:`, err.message);
   res.status(err.status || HTTP_STATUS.INTERNAL_SERVER_ERROR).json({ error: err.message || "Internal Server Error" });
 });
 
@@ -61,7 +62,7 @@ const PORT = process.env.PORT || 8080;
 
 if (process.env.NODE_ENV !== 'test') {
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on port ${PORT}`);
+    logger.info(`Server running on port ${PORT}`);
   });
 }
 
