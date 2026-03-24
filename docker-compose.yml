@@ -1,0 +1,56 @@
+# docker-compose.yml — orchestrates all services your app needs
+
+services:
+
+  # SERVICE 1: PostgreSQL — your main database
+  # WHY a container? So developers don't need to install Postgres locally
+  postgres:
+    image: postgres:16-alpine       # official Postgres image, alpine = small
+    restart: unless-stopped          # auto-restart if it crashes
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: unicart
+    ports:
+      - "5432:5432"                  # map host port to container port
+    volumes:
+      - pgdata:/var/lib/postgresql/data  # persist data across container restarts
+    healthcheck:                     # Docker checks if Postgres is actually ready
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # SERVICE 2: Redis — caching + token blacklisting
+  # WHY a container? Same reason — no manual install needed
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # SERVICE 3: Your backend app
+  backend:
+    build:
+      context: ./backend             # Dockerfile is inside backend/
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/unicart
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: dev-secret-key
+      PORT: 8080
+    depends_on:                       # start backend AFTER db and cache are healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+# Named volume — persists Postgres data even if container is deleted
+volumes:
+  pgdata:

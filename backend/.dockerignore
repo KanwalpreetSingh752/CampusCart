@@ -1,0 +1,10 @@
+# Dependencies — will be installed fresh inside the container
+node_modules
+
+# Environment secrets — never bake secrets into an image
+.env
+
+# Dev/test files — not needed in production
+*.test.js
+jest.config.js
+nodemon.json
