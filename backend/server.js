@@ -44,7 +44,8 @@ app.use("/api/notifications", notificationRoutes);
 app.get("/", (req, res) => res.json({
   status: "UP",
   timestamp: new Date().toISOString(),
-  service: "UniCart Backend API"
+  service: "UniCart Backend API",
+  message: "backend:)"
 }));
 
 // Catch-all 404 handler for undefined API routes

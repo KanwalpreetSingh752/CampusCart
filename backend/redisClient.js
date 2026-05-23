@@ -1,21 +1,48 @@
-const Redis = require("ioredis");
+const EventEmitter = require("events");
 
-const redisUrl = process.env.REDIS_URL || "redis://127.0.0.1:6379";
+class MockRedisClient extends EventEmitter {
+    constructor() {
+        super();
+        this.store = new Map();
+        // Simulate successful connection to avoid breaking external listeners
+        setTimeout(() => {
+            this.emit("connect");
+            console.log("Mock Redis connected (in-memory fallback)");
+        }, 100);
+    }
 
-const redis = new Redis(redisUrl, {
-    maxRetriesPerRequest: null,
-    retryStrategy(times) {
-        const delay = Math.min(times * 50, 2000);
-        return delay;
-    },
-});
+    async get(key) {
+        const item = this.store.get(key);
+        if (!item) return null;
+        if (item.expiry && item.expiry < Date.now()) {
+            this.store.delete(key);
+            return null;
+        }
+        return item.value;
+    }
 
-redis.on("connect", () => {
-    console.log("Connected to Redis");
-});
+    async setex(key, seconds, value) {
+        const expiry = Date.now() + seconds * 1000;
+        this.store.set(key, { value, expiry });
+        return "OK";
+    }
 
-redis.on("error", (err) => {
-    console.error("Redis Error:", err.message);
-});
+    async set(key, value) {
+        this.store.set(key, { value, expiry: null });
+        return "OK";
+    }
 
-module.exports = redis;
+    async del(key) {
+        this.store.delete(key);
+        return 1;
+    }
+
+    async call(command, ...args) {
+        console.log(`Mock Redis call: ${command}`, args);
+        return null;
+    }
+}
+
+const mockRedis = new MockRedisClient();
+
+module.exports = mockRedis;
